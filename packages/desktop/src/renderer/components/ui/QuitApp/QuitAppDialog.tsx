@@ -63,7 +63,7 @@ export const QuitAppDialog: React.FC<QuitAppDialogProps> = ({ handleClose, handl
     <StyledDialog onClose={handleClose} open={open}>
       <DialogContent className={classes.dialogContent}>
         <Typography className={classes.info} variant='body2'>
-          Do you want to quit Quiet?
+          Do you want to quit Roost?
         </Typography>
       </DialogContent>
       <DialogActions className={classes.dialogActions}>

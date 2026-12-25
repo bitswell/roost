@@ -56,12 +56,12 @@ const GLOBE_HEIGHT = 120
  * equivalent in the same register (decided 2026-09-13); the bold timing
  * sentence and everything after it are drawn as designed.
  */
-export const TOR_EXPLANATION_LEAD = 'Keep Quiet open while you connect.\u00a0 '
+export const TOR_EXPLANATION_LEAD = 'Keep Roost open while you connect.\u00a0 '
 export const TOR_EXPLANATION_EMPHASIS = 'This first time might take 30 seconds, 10 minutes, or even longer.'
-export const TOR_EXPLANATION_REST_BEFORE_YOUR = " \n\nThere's a good reason why it's slow: Quiet stores data on "
+export const TOR_EXPLANATION_REST_BEFORE_YOUR = " \n\nThere's a good reason why it's slow: Roost stores data on "
 export const TOR_EXPLANATION_REST_AFTER_YOUR =
   ' community’s devices (not Big Tech’s servers!) and uses the battle-tested privacy tool Tor to protect your information. Tor is fast once connected, but can take a long time to connect at first.'
-export const TOR_LEARN_MORE = 'Learn more about Tor and Quiet'
+export const TOR_LEARN_MORE = 'Learn more about Tor and Roost'
 
 /** The status under the bar, from `Joining` (1316:34596). */
 export const TOR_STATUS = 'Connecting via Tor'

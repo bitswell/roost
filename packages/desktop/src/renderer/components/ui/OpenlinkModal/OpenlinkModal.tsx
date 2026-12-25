@@ -121,9 +121,9 @@ export const OpenlinkModal: React.FC<OpenLinkModalProps> = ({
               <Grid item container direction='column'>
                 <Grid item>
                   <Typography variant='body2'>
-                    Opening link posted in Quiet reveals data about you to your goverment, your Internet provider, the
+                    Opening link posted in Roost reveals data about you to your goverment, your Internet provider, the
                     site you are visiting and, potentially, to whoever posted the link. Only open links from people you
-                    trust. If you are using Quiet to protect your anonymity, never open links.
+                    trust. If you are using Roost to protect your anonymity, never open links.
                   </Typography>
                 </Grid>
               </Grid>
@@ -142,7 +142,7 @@ export const OpenlinkModal: React.FC<OpenLinkModalProps> = ({
                       <Grid item xs className={classes.checkboxLabel}>
                         {'Automatically load images from '}
                         <span className={classes.bold}>{uri.hostname}</span>
-                        {"- I trust them with my data and I'm not using Quiet for anonymity protection. "}
+                        {"- I trust them with my data and I'm not using Roost for anonymity protection. "}
                       </Grid>
                     </Grid>
                     <Grid item container justifyContent='center' alignItems='center'>
@@ -183,7 +183,7 @@ export const OpenlinkModal: React.FC<OpenLinkModalProps> = ({
                     />
                   </Grid>
                   <Grid item xs className={classes.checkboxLabel}>
-                    {'Never warn me about outbound links on Quiet.'}
+                    {'Never warn me about outbound links on Roost.'}
                   </Grid>
                 </Grid>
                 <Grid item container spacing={2} alignItems='center' className={classes.buttons}>

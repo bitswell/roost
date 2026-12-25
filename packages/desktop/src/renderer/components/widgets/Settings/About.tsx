@@ -33,6 +33,8 @@ export const About: FC = () => {
             Version: {version}
             <br />
             Copyright © {new Date().getFullYear()} Quiet LLC and other contributors
+            <br />
+            Roost (roost.theaha.co) is built on Quiet, free software under the GPL-3.0-or-later licence.
           </Typography>
         </Grid>
       </Grid>

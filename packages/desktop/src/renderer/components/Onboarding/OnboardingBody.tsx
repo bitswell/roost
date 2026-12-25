@@ -96,7 +96,7 @@ export interface OnboardingBodyProps {
   children?: React.ReactNode
 }
 
-export const BETA_WARNING = "Quiet is in beta and shouldn't be used for activities requiring security."
+export const BETA_WARNING = "Roost is in beta and shouldn't be used for activities requiring security."
 
 /**
  * The beta line, in the ink the frames draw it in: `Status`, Rubik 12/16 w400 #222222, on

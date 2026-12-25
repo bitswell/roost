@@ -167,7 +167,7 @@ export const NotificationsComponent: React.FC<NotificationsProps> = ({
                   <span className={classes.bold}>Nothing</span>
                 </Grid>
                 <Grid item>
-                  <span>You won’t receive notifications from Quiet.</span>
+                  <span>You won’t receive notifications from Roost.</span>
                 </Grid>
               </Grid>
             }

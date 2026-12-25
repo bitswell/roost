@@ -196,7 +196,7 @@ export const ServerOfferComponent: React.FC<ServerOfferComponentProps> = ({
             <span className={classes.pill}>It’s free!</span>
           </div>
           <Typography variant='body2' className={classes.body}>
-            Messages are still end-to-end encrypted, joining will be faster, and Quiet will work much better on iPhones.
+            Messages are still end-to-end encrypted, joining will be faster, and Roost will work much better on iPhones.
           </Typography>
         </div>
         <div className={classes.actions}>

@@ -1,6 +1,6 @@
 {
   "name": "@quiet/desktop",
-  "productName": "Quiet",
+  "productName": "Roost",
   "author": {
     "name": "Quiet LLC",
     "email": "h@quiet.chat"
@@ -8,8 +8,8 @@
   "license": "GPL-3.0-or-later",
   "build": {
     "afterSign": "scripts/notarize.js",
-    "productName": "Quiet",
-    "appId": "Quiet",
+    "productName": "Roost",
+    "appId": "Roost",
     "protocols": {
       "name": "electron-deep-linking",
       "schemes": [
@@ -26,7 +26,7 @@
       "category": "public.app-category.social-networking",
       "minimumSystemVersion": "13.0.0",
       "extendInfo": {
-        "NSCameraUsageDescription": "Quiet uses the camera to scan QR codes for joining a community or linking a device."
+        "NSCameraUsageDescription": "Roost uses the camera to scan QR codes for joining a community or linking a device."
       },
       "files": [
         "dist/**/*",
@@ -80,7 +80,7 @@
     "afterPack": "scripts/afterPack.cjs",
     "beforeBuild": "scripts/beforeBuild.cjs"
   },
-  "homepage": "https://github.com/TryQuiet",
+  "homepage": "https://roost.theaha.co",
   "@comment version": "To build new version for specific platform, just replace platform in version tag to one of following linux, mac, windows",
   "version": "11.3.0",
   "description": "Decentralized team chat",

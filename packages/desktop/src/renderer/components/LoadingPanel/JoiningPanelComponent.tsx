@@ -47,7 +47,7 @@ const JoiningPanelComponent: React.FC<JoiningPanelComponentProps> = ({
   communityName,
   withSidebar = false,
   resetFailed = false,
-  resetFailureMessage = 'Quiet could not safely clear the incomplete community. Check your connection and try again.',
+  resetFailureMessage = 'Roost could not safely clear the incomplete community. Check your connection and try again.',
   onRetryReset,
 }) => {
   logger.info('Generating JoiningPanelComponent with props:', { open, connectionInfo, isOwner, usesServer })

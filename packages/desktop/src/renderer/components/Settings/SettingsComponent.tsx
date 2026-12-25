@@ -52,7 +52,7 @@ interface SettingsRow {
 }
 
 const SETTINGS_ROWS: SettingsRow[] = [
-  { tab: 'about', title: 'About Quiet', testId: 'about-settings-tab' },
+  { tab: 'about', title: 'About Roost', testId: 'about-settings-tab' },
   {
     tab: 'communityMembership',
     title: 'Community membership',

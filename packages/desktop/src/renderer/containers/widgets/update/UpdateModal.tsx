@@ -29,7 +29,7 @@ const ApplicationUpdateModal: React.FC = () => {
 
   const title = 'Software update'
   const message =
-    'A new version of Quiet is ready. It will be installed the next time you restart the app, or you can update now.'
+    'A new version of Roost is ready. It will be installed the next time you restart the app, or you can update now.'
 
   const button = (
     <Button

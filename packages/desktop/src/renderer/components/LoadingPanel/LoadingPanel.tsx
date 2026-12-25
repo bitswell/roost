@@ -166,7 +166,7 @@ const LoadingPanel = () => {
           resetFailed={admissionResetStatus === 'failed' || finalizationFailed}
           resetFailureMessage={
             finalizationFailed
-              ? 'Quiet cleared the failed link but could not save the updated app state. Try saving again before using another invite.'
+              ? 'Roost cleared the failed link but could not save the updated app state. Try saving again before using another invite.'
               : undefined
           }
           onRetryReset={() => {

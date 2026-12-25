@@ -103,8 +103,8 @@ export const SCANNER_COPY = {
    * none at all, so the copy names the page the toggle is on and `openSettings` opens it.
    */
   denied: 'Camera access was denied.',
-  deniedDarwin: 'Allow Quiet to use the camera in System Settings → Privacy & Security → Camera.',
-  deniedWin32: 'Allow Quiet to use the camera in Windows Settings → Privacy & security → Camera.',
+  deniedDarwin: 'Allow Roost to use the camera in System Settings → Privacy & Security → Camera.',
+  deniedWin32: 'Allow Roost to use the camera in Windows Settings → Privacy & security → Camera.',
   openSettings: 'Open settings',
   unavailable: 'No camera is available.',
   /** The Open invite link frame's own link text. */

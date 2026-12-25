@@ -49,12 +49,12 @@ export const DeviceLinkConsentComponent = ({
     <Body variant='body2' className={classes.info}>
       {qssEndpoint ? (
         <>
-          Quiet will contact <strong data-testid='device-link-endpoint'>{qssEndpoint}</strong> directly. That server can
+          Roost will contact <strong data-testid='device-link-endpoint'>{qssEndpoint}</strong> directly. That server can
           see your IP address. Continue only if you trust this endpoint and the person who shared the link.
         </>
       ) : (
         <>
-          Quiet will connect to the linked device over Tor. Continue only if you trust the person who shared the link.
+          Roost will connect to the linked device over Tor. Continue only if you trust the person who shared the link.
         </>
       )}
     </Body>

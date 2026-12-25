@@ -72,7 +72,7 @@ const StyledListItem = styled(ListItem)(({ theme }) => ({
 }))
 
 export const WelcomeMessage: React.FC<IWelcomeMessageProps> = ({ message, timestamp }) => {
-  const username = 'Quiet'
+  const username = 'Roost'
   return (
     <StyledListItem
       className={classNames({

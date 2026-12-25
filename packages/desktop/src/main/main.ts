@@ -26,6 +26,7 @@ import {
 import { e2eCaptchaToken } from './e2eCaptchaToken'
 const ElectronStore = require('electron-store')
 import { setupContextMenu } from './contextMenu'
+import { createTrayIcon } from './trayIcon'
 import sodium from 'libsodium-wrappers-sumo'
 // eslint-disable-next-line
 const remote = require('@electron/remote/main')
@@ -671,6 +672,9 @@ app.on('ready', async () => {
   logger.trace('Creating context menu')
   setupContextMenu()
 
+  logger.trace('Creating tray icon')
+  createTrayIcon(() => mainWindow)
+
   if (quitting) {
     logger.warn('Quit requested before backend setup, skipping startup')
     return
@@ -964,7 +968,7 @@ app.on('ready', async () => {
     }
     try {
       filesDialogResult = await dialog.showOpenDialog(mainWindow, {
-        title: 'Upload files to Quiet',
+        title: 'Upload files to Roost',
         properties: ['openFile', 'openFile', 'multiSelections'],
         filters: [],
       })

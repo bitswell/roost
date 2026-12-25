@@ -81,7 +81,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ open, handleClose, han
         <Grid container item justifyContent='center'>
           <Grid item className={classes.subTitle}>
             <Typography variant='body2'>
-              A new update for Quiet is available and will be applied on your next restart.
+              A new update for Roost is available and will be applied on your next restart.
             </Typography>
           </Grid>
         </Grid>

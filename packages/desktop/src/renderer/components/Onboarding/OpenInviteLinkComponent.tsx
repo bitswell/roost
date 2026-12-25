@@ -33,7 +33,7 @@ export const OpenInviteLinkComponent: React.FC<OpenInviteLinkComponentProps> = (
   <OnboardingBody
     leading={<Illustration src={monsterIllustration} alt='' aria-hidden />}
     heading={JOIN_WITH_INVITE_LINK_HEADING}
-    intro={'Open an invite link from a community admin. (If you just installed Quiet, open the invite again!)'}
+    intro={'Open an invite link from a community admin. (If you just installed Roost, open the invite again!)'}
     dataTestId='open-invite-link'
   >
     <TextLink type='button' onClick={onPasteLink} data-testid='paste-a-link'>

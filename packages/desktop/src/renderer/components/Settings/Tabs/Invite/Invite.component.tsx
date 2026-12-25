@@ -98,7 +98,7 @@ export const InviteComponent: FC<InviteComponentProps> = ({
         </Grid>
         <Grid item>
           <Typography variant='body2'>
-            Anyone with Quiet app can follow this link to join this community.
+            Anyone with Roost app can follow this link to join this community.
             <br /> Only share with people you trust.
           </Typography>
           <Grid item className={classes.linkContainer}>

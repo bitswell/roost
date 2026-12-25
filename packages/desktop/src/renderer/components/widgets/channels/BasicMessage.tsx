@@ -258,7 +258,7 @@ export const BasicMessageComponent: React.FC<BasicMessageProps & FileActionsProp
                       onClick={() => !infoMessage && openUserProfile?.(messageDisplayData.userId)}
                       data-testid={`messageAuthorName-${messageDisplayData.id}`}
                     >
-                      {infoMessage ? 'Quiet' : messageDisplayData.nickname}
+                      {infoMessage ? 'Roost' : messageDisplayData.nickname}
                     </Typography>
                   </Grid>
                   {userLabel && !infoMessage && (

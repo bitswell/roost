@@ -689,7 +689,8 @@ export class Tor extends EventEmitter implements OnModuleInit {
       }
 
       this.process = childProcess.spawn(
-        this.torParamsProvider.torPath,
+        // Quoted because `shell: true` splits an install path that contains spaces.
+        `"${this.torParamsProvider.torPath}"`,
         [
           '--SocksPort',
           this.socksPort.toString(),

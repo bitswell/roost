@@ -57,6 +57,8 @@ const STATE_COLOR: Record<NidoLinkShownState, 'default' | 'success' | 'warning' 
 }
 
 const BUTTON_HEIGHT = 32
+/** The design library's secondary button border, as on the profile's Message button. */
+const SECONDARY_BORDER = '#B3B3B3'
 
 const Root = styled(Box)(({ theme }) => ({
   margin: '0 16px 16px 16px',
@@ -79,6 +81,16 @@ const Root = styled(Box)(({ theme }) => ({
     fontSize: 14,
     lineHeight: '20px',
     textTransform: 'none',
+  },
+  // The secondary look of the profile's Message button: a grey border in both themes, the label
+  // and fill following the theme. MUI's plain outlined button would paint both in brand purple.
+  '& .nido-button.MuiButton-outlined:not(.Mui-disabled)': {
+    color: theme.palette.text.primary,
+    backgroundColor: theme.palette.background.default,
+    border: `1px solid ${SECONDARY_BORDER}`,
+    '&:hover': {
+      backgroundColor: theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.08)' : '#F7F7F7',
+    },
   },
 }))
 

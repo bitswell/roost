@@ -30,9 +30,7 @@ describe('NidoLinkSectionView', () => {
     ['no-longer-valid', 'No longer valid'],
     ['invalid', 'Not valid'],
   ] as const)('shows %s links with the reason', (state, label) => {
-    renderComponent(
-      <NidoLinkSectionView link={{ account: ACCOUNT, state, reason: 'Because.' }} isMyProfile={false} />
-    )
+    renderComponent(<NidoLinkSectionView link={{ account: ACCOUNT, state, reason: 'Because.' }} isMyProfile={false} />)
     expect(screen.getByTestId('nidoLinkState')).toHaveTextContent(label)
     expect(screen.getByText('Because.')).toBeInTheDocument()
   })

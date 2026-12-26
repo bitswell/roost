@@ -77,7 +77,11 @@ describe('decodeScVal', () => {
 
 describe('readNidoAccountSigners', () => {
   it('simulates configuration() and keeps the signers that govern the account', async () => {
-    const rpc = fakeRpc({ jsonrpc: '2.0', id: 1, result: { latestLedger: 6458629, results: [{ xdr: CONFIGURATION_XDR }] } })
+    const rpc = fakeRpc({
+      jsonrpc: '2.0',
+      id: 1,
+      result: { latestLedger: 6458629, results: [{ xdr: CONFIGURATION_XDR }] },
+    })
     const signers = await readNidoAccountSigners(ACCOUNT, { fetch: rpc.fetch })
     expect(rpc.requests[0].method).toBe('simulateTransaction')
     expect(rpc.requests[0].params.transaction).toBe(CONFIGURATION_CALL)
@@ -98,14 +102,18 @@ describe('readNidoAccountSigners', () => {
 
   it('throws on other failures', async () => {
     await expect(
-      readNidoAccountSigners(ACCOUNT, { fetch: fakeRpc({ result: { error: 'HostError: Error(WasmVm, MissingValue)' } }).fetch })
+      readNidoAccountSigners(ACCOUNT, {
+        fetch: fakeRpc({ result: { error: 'HostError: Error(WasmVm, MissingValue)' } }).fetch,
+      })
     ).rejects.toThrow('simulation failed')
-    await expect(simulateContractView(ACCOUNT, 'configuration', { fetch: fakeRpc({}, 503).fetch })).rejects.toThrow('503')
+    await expect(simulateContractView(ACCOUNT, 'configuration', { fetch: fakeRpc({}, 503).fetch })).rejects.toThrow(
+      '503'
+    )
     await expect(
       simulateContractView(ACCOUNT, 'configuration', { fetch: fakeRpc({ error: { message: 'bad' } }).fetch })
     ).rejects.toThrow('refused')
-    await expect(simulateContractView(ACCOUNT, 'configuration', { fetch: fakeRpc({ result: {} }).fetch })).rejects.toThrow(
-      'unexpected'
-    )
+    await expect(
+      simulateContractView(ACCOUNT, 'configuration', { fetch: fakeRpc({ result: {} }).fetch })
+    ).rejects.toThrow('unexpected')
   })
 })

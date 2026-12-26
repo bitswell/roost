@@ -67,7 +67,6 @@ export async function startNidoSignSession(options: StartNidoSignOptions): Promi
     settle = resolve
   })
   let done = false
-  let timer: NodeJS.Timeout | undefined
 
   const server: Server = createServer((req: IncomingMessage, res: ServerResponse) => {
     const url = new URL(req.url ?? '/', 'http://127.0.0.1')
@@ -98,16 +97,25 @@ export async function startNidoSignSession(options: StartNidoSignOptions): Promi
   const finish = (value: NidoSignReturn) => {
     if (done) return
     done = true
-    if (timer) clearTimeout(timer)
+    clearTimeout(timer)
     server.close()
     server.closeIdleConnections?.()
     settle(value)
   }
+  const timer = setTimeout(
+    () => finish({ status: 'error', error: 'Nido did not answer in time' }),
+    options.timeoutMs ?? NIDO_SIGN_TIMEOUT_MS
+  )
 
-  await new Promise<void>((resolve, reject) => {
-    server.once('error', reject)
-    server.listen(0, '127.0.0.1', () => resolve())
-  })
+  try {
+    await new Promise<void>((resolve, reject) => {
+      server.once('error', reject)
+      server.listen(0, '127.0.0.1', () => resolve())
+    })
+  } catch (e) {
+    finish({ status: 'error', error: 'Could not listen for Nido' })
+    throw e
+  }
   const { port } = server.address() as AddressInfo
   const origin = `http://127.0.0.1:${port}`
   let url: string
@@ -124,10 +132,6 @@ export async function startNidoSignSession(options: StartNidoSignOptions): Promi
     finish({ status: 'error', error: e instanceof Error ? e.message : String(e) })
     throw e
   }
-  timer = setTimeout(
-    () => finish({ status: 'error', error: 'Nido did not answer in time' }),
-    options.timeoutMs ?? NIDO_SIGN_TIMEOUT_MS
-  )
   return { url, result, cancel: () => finish({ status: 'cancelled' }) }
 }
 

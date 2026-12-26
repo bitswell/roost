@@ -121,7 +121,12 @@ export const NidoLinkSectionView: FC<NidoLinkSectionViewProps> = ({
   const [account, setAccount] = useState('')
   if (!isMyProfile && link == null) return null
 
-  const button = (label: string, onClick?: () => void, variant: 'outlined' | 'contained' = 'outlined', testId?: string) => (
+  const button = (
+    label: string,
+    onClick?: () => void,
+    variant: 'outlined' | 'contained' = 'outlined',
+    testId?: string
+  ) => (
     <Button className='nido-button' variant={variant} onClick={onClick} disabled={onClick == null} data-testid={testId}>
       {label}
     </Button>
@@ -144,7 +149,12 @@ export const NidoLinkSectionView: FC<NidoLinkSectionViewProps> = ({
         <>
           {unavailableReason && <Typography className='nido-muted'>{unavailableReason}</Typography>}
           <Box className='nido-actions'>
-            {button(link ? 'Link again' : 'Link Nido account', unavailableReason ? undefined : onStart, 'outlined', 'nidoLinkStart')}
+            {button(
+              link ? 'Link again' : 'Link Nido account',
+              unavailableReason ? undefined : onStart,
+              'outlined',
+              'nidoLinkStart'
+            )}
             {link && button('Remove link', onRemove, 'outlined', 'nidoLinkRemove')}
           </Box>
         </>
@@ -153,8 +163,8 @@ export const NidoLinkSectionView: FC<NidoLinkSectionViewProps> = ({
       {flow.step === 'entering' && (
         <>
           <Typography className='nido-muted'>
-            Roost opens Nido in your browser and asks the account to sign a statement naming you, this community
-            and your Roost key. Nothing is sent to the community until you share it.
+            Roost opens Nido in your browser and asks the account to sign a statement naming you, this community and
+            your Roost key. Nothing is sent to the community until you share it.
           </Typography>
           <TextField
             size='small'
@@ -174,7 +184,8 @@ export const NidoLinkSectionView: FC<NidoLinkSectionViewProps> = ({
       {flow.step === 'signing' && (
         <>
           <Typography className='nido-muted'>
-            Waiting for Nido in your browser to sign for <span className='nido-account'>{shortAccount(flow.account)}</span>…
+            Waiting for Nido in your browser to sign for{' '}
+            <span className='nido-account'>{shortAccount(flow.account)}</span>…
           </Typography>
           <Box className='nido-actions'>{button('Cancel', onCancel)}</Box>
         </>

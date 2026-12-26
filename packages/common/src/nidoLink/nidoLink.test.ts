@@ -185,9 +185,30 @@ describe('account signers', () => {
         valid_until: null,
         signers: [['External', VERIFIER, key(3)]],
       },
-      { id: 3, name: 'recovery', recovery: true, context_type: ['Default'], valid_until: null, signers: [['External', VERIFIER, key(4)]] },
-      { id: 4, name: 'admin-self', recovery: false, context_type: ['CallContract', ACCOUNT], valid_until: 2000, signers: [['External', VERIFIER, key(5)]] },
-      { id: 5, name: 'old', recovery: false, context_type: ['Default'], valid_until: 999, signers: [['External', VERIFIER, key(6)]] },
+      {
+        id: 3,
+        name: 'recovery',
+        recovery: true,
+        context_type: ['Default'],
+        valid_until: null,
+        signers: [['External', VERIFIER, key(4)]],
+      },
+      {
+        id: 4,
+        name: 'admin-self',
+        recovery: false,
+        context_type: ['CallContract', ACCOUNT],
+        valid_until: 2000,
+        signers: [['External', VERIFIER, key(5)]],
+      },
+      {
+        id: 5,
+        name: 'old',
+        recovery: false,
+        context_type: ['Default'],
+        valid_until: 999,
+        signers: [['External', VERIFIER, key(6)]],
+      },
     ],
   }
 
@@ -239,7 +260,9 @@ describe('evaluateNidoLink', () => {
     const proof = await proofFor(undefined, m => other.signMessage(m, ACCOUNT))
     const status = await evaluateNidoLink(proof, expected, {
       now: NOW,
-      readSigners: async () => [{ ruleId: 0, ruleName: 'admin', verifier: VERIFIER, publicKeyHex: bytesToHex(other.publicKey) }],
+      readSigners: async () => [
+        { ruleId: 0, ruleName: 'admin', verifier: VERIFIER, publicKeyHex: bytesToHex(other.publicKey) },
+      ],
     })
     expect(status.state).toBe('verified')
   })
@@ -279,7 +302,11 @@ describe('evaluateNidoLink', () => {
       },
     })
     expect(offline.state).toBe('unchecked')
-    const noKey = await evaluateNidoLink(await proofFor(), { member: MEMBER, community: COMMUNITY }, { now: NOW, readSigners })
+    const noKey = await evaluateNidoLink(
+      await proofFor(),
+      { member: MEMBER, community: COMMUNITY },
+      { now: NOW, readSigners }
+    )
     expect(noKey.state).toBe('unchecked')
   })
 
@@ -301,7 +328,9 @@ describe('evaluateNidoLink', () => {
   })
 
   it('is invalid when signed on some other site or for another account', async () => {
-    const elsewhere = await proofFor(undefined, m => passkey.signMessage(m, ACCOUNT, { origin: 'https://evil.example' }))
+    const elsewhere = await proofFor(undefined, m =>
+      passkey.signMessage(m, ACCOUNT, { origin: 'https://evil.example' })
+    )
     expect((await evaluateNidoLink(elsewhere, expected, { now: NOW, readSigners })).state).toBe('invalid')
     const otherAccount = await proofFor(undefined, m => passkey.signMessage(m, FACTORY))
     expect((await evaluateNidoLink(otherAccount, expected, { now: NOW, readSigners })).state).toBe('invalid')
@@ -335,7 +364,9 @@ describe('evaluateNidoLink', () => {
   })
 
   it('refuses a statement dated in the future', async () => {
-    const proof = await proofFor(statementFor({ issuedAt: new Date('2026-12-26T12:00:00Z'), expiresAt: new Date('2027-01-26T12:00:00Z') }))
+    const proof = await proofFor(
+      statementFor({ issuedAt: new Date('2026-12-26T12:00:00Z'), expiresAt: new Date('2027-01-26T12:00:00Z') })
+    )
     expect((await evaluateNidoLink(proof, expected, { now: NOW, readSigners })).state).toBe('invalid')
   })
 })

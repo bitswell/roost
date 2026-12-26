@@ -68,9 +68,7 @@ export function nidoSignMessageUrl(p: NidoSignMessageUrlParams): string {
 }
 
 export type NidoSignReturn =
-  | { status: 'signed'; signedMessage: string }
-  | { status: 'cancelled' }
-  | { status: 'error'; error: string }
+  { status: 'signed'; signedMessage: string } | { status: 'cancelled' } | { status: 'error'; error: string }
 
 /**
  * Read the result Nido appended to the return URL. Mirrors `parseSignReturn` in Nido's

@@ -51,7 +51,8 @@ export function useNidoLinkSummary(
         })
       })
       .catch(() => {
-        if (live) setSummary({ account: parsed.statement.account, state: 'unchecked', reason: 'Could not check the link' })
+        if (live)
+          setSummary({ account: parsed.statement.account, state: 'unchecked', reason: 'Could not check the link' })
       })
     return () => {
       live = false
@@ -76,7 +77,8 @@ export const NidoLinkSection: FC<NidoLinkSectionProps> = ({ userProfile, isMyPro
   const teamId = community?.teamId
   const memberKey = user?.signingPublicKey
 
-  const expected: NidoLinkExpectation | null = userId && teamId ? { member: userId, community: teamId, memberKey } : null
+  const expected: NidoLinkExpectation | null =
+    userId && teamId ? { member: userId, community: teamId, memberKey } : null
   const link = useNidoLinkSummary(userProfile?.nidoLink, expected)
 
   const [flow, setFlow] = useState<NidoLinkFlow>({ step: 'idle' })
@@ -101,7 +103,9 @@ export const NidoLinkSection: FC<NidoLinkSectionProps> = ({ userProfile, isMyPro
         newNidoLinkStatement({ account, community: teamId, member: userId, memberKey, now: new Date() })
       )
     } catch (e) {
-      setError(account.startsWith('C') ? (e as Error).message : 'Enter the address of a Nido account. It starts with C.')
+      setError(
+        account.startsWith('C') ? (e as Error).message : 'Enter the address of a Nido account. It starts with C.'
+      )
       return
     }
     setFlow({ step: 'signing', account })
@@ -157,7 +161,9 @@ export const NidoLinkSection: FC<NidoLinkSectionProps> = ({ userProfile, isMyPro
       flow={flow}
       error={error}
       unavailableReason={
-        isMyProfile && (!teamId || !memberKey) ? 'Your Roost key is not available yet. Try again in a moment.' : undefined
+        isMyProfile && (!teamId || !memberKey)
+          ? 'Your Roost key is not available yet. Try again in a moment.'
+          : undefined
       }
       onStart={() => {
         setError(null)

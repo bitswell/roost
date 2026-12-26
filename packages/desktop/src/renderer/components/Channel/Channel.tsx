@@ -26,6 +26,7 @@ import {
 } from '@quiet/types'
 
 import ChannelComponent, { ChannelComponentProps } from './ChannelComponent'
+import CallButtons from '../../calls/CallButtons'
 import { ChannelLinkNavigation } from '../widgets/channels/TextMessage'
 
 import { useModal } from '../../containers/hooks'
@@ -115,6 +116,13 @@ const ChannelContent = () => {
   // A private channel has no memberIds (only a DM does), so membership must come from the shared
   // rule rather than memberIds — reading memberIds here showed the whole community (#3691).
   const members = useMemo(() => getChannelMembers(currentChannel, userProfiles), [currentChannel, userProfiles])
+
+  // Roost: a one-to-one DM can be called. A group DM has no single person to ring.
+  const callPeer = useMemo(() => {
+    if (currentChannel?.type !== ChannelType.DM || !me) return undefined
+    const others = members.filter(member => member.userId !== me.userId)
+    return others.length === 1 ? others[0] : undefined
+  }, [currentChannel, members, me])
 
   const onInputChange = useCallback((_value: string) => {
     // TODO https://github.com/TryQuiet/ZbayLite/issues/442
@@ -359,6 +367,10 @@ const ChannelContent = () => {
       currentChannel?.type === ChannelType.DM
         ? isDmConnected(currentChannel?.memberIds, me?.userId, isUserConnected, isTorInitialized)
         : undefined,
+    headerActions:
+      callPeer && currentChannelId ? (
+        <CallButtons channelId={currentChannelId} peerUserId={callPeer.userId} peerName={callPeer.nickname} />
+      ) : undefined,
     isPublic: currentChannel?.public ?? true,
     messages: {
       count: currentChannelMessagesCount,

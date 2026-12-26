@@ -22,6 +22,7 @@ import { StoreKeys } from './store.keys'
 import { socketReducer } from '../sagas/socket/socket.slice'
 import { modalsReducer } from '../sagas/modals/modals.slice'
 import { navigationReducer } from './navigation/navigation.slice'
+import { callReducer, relayReducer } from '../calls/calls.slice'
 
 import appHandlers from './handlers/app'
 
@@ -53,6 +54,7 @@ const persistConfig = {
     StateManagerStoreKeys.Connection,
     StateManagerStoreKeys.Network,
     StoreKeys.App,
+    StoreKeys.RoostRelay,
   ],
   transforms: [
     CommunitiesTransform,
@@ -71,6 +73,8 @@ export const reducers = {
   [StoreKeys.Socket]: socketReducer,
   [StoreKeys.Modals]: modalsReducer,
   [StoreKeys.Navigation]: navigationReducer,
+  [StoreKeys.RoostRelay]: relayReducer,
+  [StoreKeys.RoostCall]: callReducer,
 }
 
 const allReducers = combineReducers(reducers)

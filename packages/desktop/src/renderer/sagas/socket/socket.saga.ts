@@ -1,7 +1,7 @@
 import { io } from 'socket.io-client'
 import { all, fork, takeEvery, call, put, cancel, FixedTask, select, take, delay, apply } from 'typed-redux-saga'
 import { PayloadAction } from '@reduxjs/toolkit'
-import { socket as stateManager, messages, connection, Socket } from '@quiet/state-manager'
+import { socket as stateManager, messages, connection, Socket, withoutCallSignals } from '@quiet/state-manager'
 import { socketActions } from './socket.slice'
 import { eventChannel } from 'redux-saga'
 import { displayMessageNotificationSaga } from '../notifications/notifications.saga'
@@ -88,5 +88,5 @@ function* cancelObservers(task: FixedTask<Generator>): Generator {
 }
 
 function* initObservers(): Generator {
-  yield all([takeEvery(messages.actions.addMessages.type, displayMessageNotificationSaga)])
+  yield all([takeEvery(messages.actions.addMessages.type, withoutCallSignals(displayMessageNotificationSaga))])
 }

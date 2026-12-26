@@ -77,6 +77,8 @@ export interface ChannelComponentProps {
   duplicatedUsernameModalHandleOpen: HandleOpenModalType
   /** Presence for a DM, from `isDmConnected`. Omitted on a channel. */
   dmConnected?: boolean
+  /** Extra header buttons (Roost: call buttons in a one-to-one DM). */
+  headerActions?: React.ReactNode
 }
 
 const enum ScrollPosition {
@@ -120,6 +122,7 @@ export const ChannelComponent: React.FC<ChannelComponentProps & UploadFilesPrevi
   openUserProfile,
   duplicatedUsernameModalHandleOpen,
   dmConnected,
+  headerActions,
 }) => {
   const [lastSeenMessage, setLastSeenMessage] = useState<string>()
   const [newMessagesInfo, setNewMessagesInfo] = useState<boolean>(false)
@@ -297,6 +300,7 @@ export const ChannelComponent: React.FC<ChannelComponentProps & UploadFilesPrevi
           memberCount={members.length}
           openUserProfile={openUserProfile}
           dmConnected={dmConnected}
+          actions={headerActions}
         />
       </PageHeader>
       <DropZoneComponent channelName={channelName} handleFileDrop={handleFileDrop}>
@@ -328,7 +332,9 @@ export const ChannelComponent: React.FC<ChannelComponentProps & UploadFilesPrevi
             channelId={channelId}
             channelName={channelName}
             // TODO https://github.com/TryQuiet/ZbayLite/issues/443
-            inputPlaceholder={`${channelType == null || channelType === ChannelType.CHANNEL ? '#' : ''}${channelName}${user ? ` as @${user?.nickname}` : ''}`}
+            inputPlaceholder={`${channelType == null || channelType === ChannelType.CHANNEL ? '#' : ''}${channelName}${
+              user ? ` as @${user?.nickname}` : ''
+            }`}
             onChange={value => {
               onInputChange(value)
             }}

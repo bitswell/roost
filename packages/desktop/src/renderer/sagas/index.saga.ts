@@ -4,6 +4,7 @@ import { customProtocolSaga } from './invitation/customProtocol.saga'
 import { closeSettingsOnChannelSwitchSaga } from './modals/modals.saga'
 import { startConnectionSaga } from './socket/socket.saga'
 import { socketActions } from './socket/socket.slice'
+import { callsSaga } from '../calls/calls.saga'
 
 export default function* root(): Generator {
   yield all([
@@ -11,5 +12,6 @@ export default function* root(): Generator {
     takeEvery(socketActions.startConnection.type, startConnectionSaga),
     takeEvery(publicChannels.actions.setCurrentChannel.type, closeSettingsOnChannelSwitchSaga),
     fork(watchDeviceLinkExpirySaga),
+    fork(callsSaga),
   ])
 }

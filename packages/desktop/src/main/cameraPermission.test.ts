@@ -63,16 +63,27 @@ describe('registerCameraPermissionHandlers', () => {
     expect(check(ownRenderer, 'media', { requestingUrl: 'file:///app/index.html', mediaType: 'video' })).toBe(true)
   })
 
-  it('denies the microphone, even alongside the camera', () => {
+  it('grants the microphone, alone or with the camera, for calls', () => {
     const { request, check } = session()
-    expect(request(ownRenderer, 'media', { requestingUrl: 'file:///app/index.html', mediaTypes: ['audio'] })).toBe(
-      false
-    )
+    expect(request(ownRenderer, 'media', { requestingUrl: 'file:///app/index.html', mediaTypes: ['audio'] })).toBe(true)
     expect(
       request(ownRenderer, 'media', { requestingUrl: 'file:///app/index.html', mediaTypes: ['video', 'audio'] })
-    ).toBe(false)
+    ).toBe(true)
+    expect(check(ownRenderer, 'media', { requestingUrl: 'file:///app/index.html', mediaType: 'audio' })).toBe(true)
+  })
+
+  it('denies a media request that names nothing (screen capture on Electron 44)', () => {
+    const { request } = session()
     expect(request(ownRenderer, 'media', { requestingUrl: 'file:///app/index.html', mediaTypes: [] })).toBe(false)
-    expect(check(ownRenderer, 'media', { requestingUrl: 'file:///app/index.html', mediaType: 'audio' })).toBe(false)
+  })
+
+  it('denies the microphone to any other renderer or page', () => {
+    const { request, check } = session()
+    expect(request(otherRenderer, 'media', { requestingUrl: 'file:///app/index.html', mediaTypes: ['audio'] })).toBe(
+      false
+    )
+    expect(request(ownRenderer, 'media', { requestingUrl: 'https://example.com/', mediaTypes: ['audio'] })).toBe(false)
+    expect(check(otherRenderer, 'media', { requestingUrl: 'file:///app/index.html', mediaType: 'audio' })).toBe(false)
   })
 
   it('denies the camera to any other renderer or page', () => {
@@ -94,9 +105,8 @@ describe('registerCameraPermissionHandlers', () => {
     const { check } = session()
     expect(check(ownRenderer, 'media', { requestingUrl: 'file:///app/index.html' })).toBe(true)
     expect(check(ownRenderer, 'media', { requestingUrl: 'file:///app/index.html', mediaType: 'unknown' })).toBe(true)
-    // Still not for another renderer, and still never for the microphone.
+    // Still not for another renderer.
     expect(check(otherRenderer, 'media', { requestingUrl: 'file:///app/index.html' })).toBe(false)
-    expect(check(ownRenderer, 'media', { requestingUrl: 'file:///app/index.html', mediaType: 'audio' })).toBe(false)
   })
 
   it('keeps granting everything that is not media, as before the handler existed', () => {

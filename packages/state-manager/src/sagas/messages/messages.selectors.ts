@@ -10,7 +10,7 @@ import {
   messageVerificationStatusAdapter,
   publicChannelsMessagesBaseAdapter,
 } from './messages.adapter.ts'
-import { isDefined } from '@quiet/common'
+import { isDefined, isRoostCallMessage } from '@quiet/common'
 import { MessageType } from '@quiet/types'
 import { createLogger } from '../../utils/logger'
 
@@ -73,6 +73,7 @@ export const currentPublicChannelMessagesEntries = createSelector(currentPublicC
   return channelMessagesAdapter
     .getSelectors()
     .selectAll(base.messages)
+    .filter(message => !isRoostCallMessage(message))
     .sort((a, b) => b.createdAt - a.createdAt)
     .reverse()
 })

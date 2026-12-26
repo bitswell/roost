@@ -42,7 +42,7 @@ Open questions for the owner: which of the two is the product direction; whether
 
 ## 3. Voice and video calls
 
-**Status:** design only. Quiet has no calls.
+**Status:** one-to-one voice and video calls are built in the desktop app ([CALLS.md](CALLS.md)): call setup as encrypted DMs, relay-only WebRTC, a relay URL and shared secret in Settings → Calls, short-lived relay credentials, and the call button, ring and in-call controls. Each member's app mints its own relay credentials from the shared secret; issuing them from an always-on member's peer is not built yet. Mobile has no calls.
 
 - **Call setup** (offer, answer, network candidates, ring, accept, decline, hang up) travels as ordinary end-to-end-encrypted Roost direct messages. No signalling server.
 - **Media** goes over WebRTC. To keep callers' network addresses hidden from each other, connections are relay-only (`iceTransportPolicy: 'relay'`) through a TURN server. With no relay configured the app refuses to place a call and says why; it never falls back to a direct connection.

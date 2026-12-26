@@ -7,6 +7,7 @@ import Grid from '@mui/material/Grid'
 import WindowWrapper from '../ui/WindowWrapper/WindowWrapper'
 import Sidebar from '../Sidebar/Sidebar'
 import Channel from '../Channel/Channel'
+import CallPanel from '../../calls/CallPanel'
 
 const MainGridStyled = styled(Grid)(() => ({
   minHeight: '100vh',
@@ -52,16 +53,19 @@ export const Main: React.FC = () => {
   return (
     <div>
       <WindowWrapper>
-        <MainGridStyled container direction='row' wrap='nowrap'>
-          <Grid item>
-            <Sidebar />
-          </Grid>
-          <Grid item xs>
-            <Routes>
-              <Route path={'channel/:id'} element={<Channel />} />
-            </Routes>
-          </Grid>
-        </MainGridStyled>
+        <>
+          <MainGridStyled container direction='row' wrap='nowrap'>
+            <Grid item>
+              <Sidebar />
+            </Grid>
+            <Grid item xs>
+              <Routes>
+                <Route path={'channel/:id'} element={<Channel />} />
+              </Routes>
+            </Grid>
+          </MainGridStyled>
+          <CallPanel />
+        </>
       </WindowWrapper>
     </div>
   )

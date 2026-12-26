@@ -61,6 +61,8 @@ const SETTINGS_ROWS: SettingsRow[] = [
   },
   { tab: 'notifications', title: 'Notifications', testId: 'notifications-settings-tab' },
   { tab: 'attachments', title: 'Files and Images', testId: 'attachments-settings-tab' },
+  // Roost: the relay calls go through (calls/RelaySettings.tsx).
+  { tab: 'calls', title: 'Calls', testId: 'calls-settings-tab' },
   { tab: 'invite', title: 'Add Members', testId: 'invite-settings-tab' },
   { tab: 'qrcode', title: 'QR Code', testId: 'qr-code-settings-tab' },
   {

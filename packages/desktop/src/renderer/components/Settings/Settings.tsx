@@ -15,6 +15,7 @@ import { LeaveCommunity } from './Tabs/LeaveCommunity/LeaveCommunity'
 import SettingsComponent from './SettingsComponent'
 import { DebugInfoComponent } from '../debugInfo/debugInfoComponent'
 import { CommunityMembership } from './Tabs/CommunityMembership/CommunityMembership'
+import { RelaySettingsTab } from '../../calls/RelaySettings'
 
 const Settings = () => {
   const modal = useModal(ModalName.accountSettingsModal)
@@ -29,6 +30,7 @@ const Settings = () => {
     linkedDevicesQr: LinkedDevicesQrCode,
     leaveCommunity: LeaveCommunity,
     communityMembership: CommunityMembership,
+    calls: RelaySettingsTab,
   }
 
   if (process.env.NODE_ENV === 'development' || process.env.IS_E2E === 'true') {

@@ -22,6 +22,7 @@ import { reducer as appReducer } from '../store/handlers/app'
 import { socketActions, socketReducer } from '../sagas/socket/socket.slice'
 import { modalsReducer } from '../sagas/modals/modals.slice'
 import { navigationReducer } from '../store/navigation/navigation.slice'
+import { callReducer, relayReducer } from '../calls/calls.slice'
 import MockedSocket from 'socket.io-mock'
 import { fork, delay, call, put } from 'typed-redux-saga'
 
@@ -41,6 +42,8 @@ export const testReducers = {
   [StoreKeys.Socket]: socketReducer,
   [StoreKeys.Modals]: modalsReducer,
   [StoreKeys.Navigation]: navigationReducer,
+  [StoreKeys.RoostRelay]: relayReducer,
+  [StoreKeys.RoostCall]: callReducer,
 }
 
 interface Options {

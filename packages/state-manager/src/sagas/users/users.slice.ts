@@ -10,6 +10,7 @@ import {
   CachedUserProfileResponse,
 } from '@quiet/types'
 import { createLogger } from '../../utils/logger'
+import type { SaveNidoLinkActionPayload } from './userProfile/saveNidoLink.saga'
 
 const logger = createLogger('usersSlice')
 
@@ -31,6 +32,8 @@ export const usersSlice = createSlice({
   name: StoreKeys.Users,
   reducers: {
     saveUserProfile: (state, _action: PayloadAction<SaveUserProfileActionPayload>) => state,
+    // Roost: publish or remove the member's Nido link (saveNidoLink.saga.ts)
+    saveNidoLink: (state, _action: PayloadAction<SaveNidoLinkActionPayload>) => state,
     setSaveUserProfileError: (state, action: PayloadAction<string | null>) => {
       state.saveUserProfileError = action.payload
       return state

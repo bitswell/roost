@@ -1738,6 +1738,7 @@ export class ConnectionsManagerService extends EventEmitter implements OnModuleI
         channelIds: privateChannelIds,
         isRegistered: true,
         isDuplicated: false,
+        signingPublicKey: member.keys?.signature,
       }
     }
 

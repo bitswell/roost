@@ -24,5 +24,13 @@
     -->
     <key>com.apple.security.device.camera</key>
     <true/>
+    <!--
+    Roost calls open the microphone. Same rule as the camera: the hardened runtime denies it
+    without this entitlement, whatever NSMicrophoneUsageDescription says.
+
+    https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.security.device.audio-input
+    -->
+    <key>com.apple.security.device.audio-input</key>
+    <true/>
   </dict>
 </plist>

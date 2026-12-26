@@ -177,6 +177,8 @@ export interface ChannelHeaderProps {
   openUserProfile?: (userId: string) => void
   /** Presence for a DM, from `isDmConnected`. Omitted on a channel, which has no dot. */
   dmConnected?: boolean
+  /** Extra buttons before the menu, such as Roost's call buttons in a one-to-one DM. */
+  actions?: React.ReactNode
 }
 
 const logger = createLogger('channels:ChannelHeader')
@@ -193,6 +195,7 @@ export const ChannelHeaderComponent: React.FC<ChannelHeaderProps> = ({
   maxDmNames = 2,
   memberCount,
   dmConnected,
+  actions,
 }) => {
   const theme = useTheme()
   const debounce = (fn: () => void, ms: number) => {
@@ -312,6 +315,7 @@ export const ChannelHeaderComponent: React.FC<ChannelHeaderProps> = ({
           alignContent='center'
           alignItems='center'
         >
+          {actions != null && <Grid item>{actions}</Grid>}
           {enableContextMenu && (
             <Grid item className={classes.menu} onClick={openContextMenu} data-testid={'channelContextMenuButton'}>
               <MoreHorizIcon />

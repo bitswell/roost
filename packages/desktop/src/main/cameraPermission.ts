@@ -17,6 +17,7 @@ import {
   type CameraAccessResult,
 } from '../shared/camera'
 import { createLogger } from './logger'
+import { isCallMediaRequest } from './callPermission'
 
 const logger = createLogger('cameraPermission')
 
@@ -37,16 +38,14 @@ export const isAppPageUrl = (requestingUrl: string | undefined, indexHtmlPath: s
   }
 }
 
-const onlyVideo = (mediaTypes: unknown): boolean =>
-  Array.isArray(mediaTypes) && mediaTypes.length > 0 && mediaTypes.every(type => type === 'video')
-
 /**
  * Electron grants every permission unless a handler is installed, and the app relies on
  * that (renderer `new Notification(...)`). So everything but `media` keeps the default,
- * and `media` is narrowed to the camera (no microphone), for the app's own renderer only.
+ * and `media` is narrowed to the camera and microphone (Roost calls, `callPermission.ts`),
+ * for the app's own renderer only.
  *
  * REVISIT ON THE ELECTRON 45 UPGRADE. On 44 a screen-capture request arrives as `media`
- * with an empty `mediaTypes`, which `onlyVideo` denies. Electron 45 reports it as
+ * with an empty `mediaTypes`, which `isCallMediaRequest` denies. Electron 45 reports it as
  * `display-capture` instead, which the grant-everything-else default below would let
  * through silently. The app does not capture the screen, so `display-capture` should be
  * denied explicitly rather than inherit that default.
@@ -58,17 +57,16 @@ export const registerCameraPermissionHandlers = (targetSession: Session, isAppRe
       return
     }
     const request = details as Electron.MediaAccessPermissionRequest
-    const granted = isAppRenderer(webContents, request.requestingUrl) && onlyVideo(request.mediaTypes)
-    logger.info(`Camera permission request from ${request.requestingUrl}: ${granted ? 'granted' : 'denied'}`)
+    const granted = isAppRenderer(webContents, request.requestingUrl) && isCallMediaRequest(request.mediaTypes)
+    logger.info(`Media permission request from ${request.requestingUrl}: ${granted ? 'granted' : 'denied'}`)
     callback(granted)
   })
   targetSession.setPermissionCheckHandler((webContents, permission, requestingOrigin, details) => {
     if (permission !== 'media') return true
-    // Only the microphone is refused. Electron 44 calls this handler mid-getUserMedia with
-    // `mediaType` absent, so testing for `=== 'video'` answered "no camera here" to a question
-    // about the camera. The request handler above is what actually gates the stream, but this one
-    // is what `navigator.permissions.query` and repeat calls read, so it has to answer honestly.
-    return isAppRenderer(webContents, details.requestingUrl ?? requestingOrigin) && details.mediaType !== 'audio'
+    // Electron 44 calls this handler mid-getUserMedia with `mediaType` absent, so it answers by
+    // renderer alone. The request handler above is what actually gates the stream, but this one is
+    // what `navigator.permissions.query` and repeat calls read, so it has to answer honestly.
+    return isAppRenderer(webContents, details.requestingUrl ?? requestingOrigin)
   })
 }
 

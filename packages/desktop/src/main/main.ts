@@ -23,6 +23,7 @@ import {
   registerCameraPermissionHandlers,
   registerCameraPrivacySettingsHandler,
 } from './cameraPermission'
+import { registerCallMediaAccessHandler } from './callPermission'
 import { e2eCaptchaToken } from './e2eCaptchaToken'
 const ElectronStore = require('electron-store')
 import { setupContextMenu } from './contextMenu'
@@ -694,6 +695,7 @@ app.on('ready', async () => {
   )
   registerCameraAccessRequestHandler()
   registerCameraPrivacySettingsHandler()
+  registerCallMediaAccessHandler()
 
   mainWindow?.webContents.on('did-finish-load', () => {
     logger.info('Main window finished loading')

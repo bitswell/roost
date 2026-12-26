@@ -99,7 +99,10 @@ const EncryptionSignatureSchema = joi.object({
 
 const messageSchema = joi.object({
   id: joi.string().required(),
-  type: joi.number().valid(MessageType.Basic, MessageType.Image, MessageType.Info, MessageType.File).required(),
+  type: joi
+    .number()
+    .valid(MessageType.Basic, MessageType.Image, MessageType.Info, MessageType.File, MessageType.RoostCall)
+    .required(),
   message: joi.string().required().allow(''),
   createdAt: joi.number().required(),
   channelId: joi.string().required(),

@@ -9,6 +9,11 @@ export enum MessageType {
   Image = 2,
   Info = 3,
   File = 4,
+  /**
+   * Roost: call setup (ring, offer, answer, ...) carried inside a DM. Never shown in the chat.
+   * Numbered well away from upstream's values so a future upstream type cannot collide with it.
+   */
+  RoostCall = 100,
 }
 
 export enum SendingStatus {

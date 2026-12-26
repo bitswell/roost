@@ -7,6 +7,7 @@ import { customProtocolSaga } from './invitation/customProtocol.saga'
 import { closeSettingsOnChannelSwitchSaga } from './modals/modals.saga'
 import { startConnectionSaga } from './socket/socket.saga'
 import { socketActions } from './socket/socket.slice'
+import { callsSaga } from '../calls/calls.saga'
 
 describe('desktop root saga', () => {
   it('owns device-link expiry outside the socket connection task', () => {
@@ -17,6 +18,7 @@ describe('desktop root saga', () => {
         takeEvery(socketActions.startConnection.type, startConnectionSaga),
         takeEvery(publicChannels.actions.setCurrentChannel.type, closeSettingsOnChannelSwitchSaga),
         fork(watchDeviceLinkExpirySaga),
+        fork(callsSaga),
       ])
       .next()
       .isDone()

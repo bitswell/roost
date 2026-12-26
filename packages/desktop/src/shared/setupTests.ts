@@ -13,6 +13,9 @@ setEngine(
   })
 )
 
+// jsdom has no Web Crypto; the renderer (Chromium) does. Roost calls use it for ids and relay credentials.
+if (!globalThis.crypto?.subtle) Object.defineProperty(globalThis, 'crypto', { value: crypto, configurable: true })
+
 // @ts-ignore
 process._linkedBinding = name => name
 

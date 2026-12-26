@@ -15,6 +15,7 @@ import { autoDownloadFilesSaga } from '../files/autoDownloadFiles/autoDownloadFi
 import { sendDeletionMessageSaga } from './sendDeletionMessage/sendDeletionMessage.saga'
 import { createLogger } from '../../utils/logger'
 import { retryVerificationSaga } from './verifyMessage/retryVerification.saga'
+import { withoutCallSignals } from './roostCallSignals'
 
 const logger = createLogger('messagesMasterSaga')
 
@@ -25,9 +26,9 @@ export function* messagesMasterSaga(socket: Socket): Generator {
       takeEvery(messagesActions.sendMessage.type, sendMessageSaga, socket),
       takeEvery(messagesActions.addMessages.type, verifyMessagesSaga),
       takeEvery(messagesActions.addMessages.type, autoDownloadFilesSaga, socket),
-      takeEvery(messagesActions.addMessages.type, addMessagesSaga),
-      takeEvery(messagesActions.addMessages.type, markUnreadChannelsSaga),
-      takeEvery(messagesActions.addMessages.type, updateNewestMessageSaga),
+      takeEvery(messagesActions.addMessages.type, withoutCallSignals(addMessagesSaga)),
+      takeEvery(messagesActions.addMessages.type, withoutCallSignals(markUnreadChannelsSaga)),
+      takeEvery(messagesActions.addMessages.type, withoutCallSignals(updateNewestMessageSaga)),
       takeEvery(messagesActions.lazyLoading.type, lazyLoadingSaga),
       takeEvery(messagesActions.extendCurrentPublicChannelCache.type, extendCurrentPublicChannelCacheSaga),
       takeEvery(messagesActions.resetCurrentPublicChannelCache.type, resetCurrentPublicChannelCacheSaga),

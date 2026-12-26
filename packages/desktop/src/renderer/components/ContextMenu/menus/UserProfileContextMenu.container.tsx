@@ -14,6 +14,7 @@ import { MenuName } from '../../../../const/MenuNames.enum'
 import ProfilePhoto from '../../ProfilePhoto/ProfilePhoto'
 import { createLogger } from '../../../logger'
 import { webUtils } from 'electron'
+import { NidoLinkSection } from '../../NidoLink/NidoLinkSection'
 
 const logger = createLogger('userProfileContextMenu:container')
 
@@ -209,6 +210,7 @@ export const UserProfileContextMenu: FC = () => {
       setRoute={setRoute}
       isMyProfile={isMyProfile}
       handleMessage={handleMessage}
+      nidoLinkSlot={<NidoLinkSection userProfile={userProfileSelector || shownProfile} isMyProfile={isMyProfile} />}
     />
   )
   if (isMyProfile) {
@@ -251,6 +253,8 @@ export interface UserProfileMenuProfileViewProps {
   isMyProfile?: boolean
   /** Starts or opens the DM with this person; absent on your own profile. */
   handleMessage?: () => void
+  /** Roost: the profile's Nido link section (components/NidoLink). */
+  nidoLinkSlot?: React.ReactNode
 }
 
 export const UserProfileMenuProfileView: FC<UserProfileMenuProfileViewProps> = ({
@@ -261,6 +265,7 @@ export const UserProfileMenuProfileView: FC<UserProfileMenuProfileViewProps> = (
   setRoute,
   isMyProfile = false,
   handleMessage,
+  nidoLinkSlot,
 }) => {
   const [contentRef, setContentRef] = useState<HTMLDivElement | null>(null)
   const scrollbarRef = useRef(null)
@@ -326,6 +331,7 @@ export const UserProfileMenuProfileView: FC<UserProfileMenuProfileViewProps> = (
                         </Button>
                       )}
                     </Grid>
+                    {nidoLinkSlot}
                     {isMyProfile && (
                       <Grid item>
                         <ContextMenuItemList

@@ -29,7 +29,7 @@ Nothing here changes Nido or Perch.
 
 ## 2. Signing in with Nido
 
-**Status:** design only.
+**Status:** the sign-a-message link is built for desktop, on Stellar testnet only. A member can link a Nido account from their profile, share it with the community, and every member checks it themselves. The OpenID Connect route below is not built. Mobile has no linking or checking yet.
 
 Goal: a member can show the community "this Roost user controls Nido account C…", and others can check it.
 
@@ -38,7 +38,23 @@ Two existing Nido mechanisms fit, and Roost should reuse them instead of inventi
 - **Sign a message.** Nido's wallet has a per-account signing page (`/sign/?kind=message`) that dApps open with a return URL (`packages/stellar-wallets-kit-module/src/urls.ts`, `signMessageUrl`). Roost would ask the account to sign a statement binding the Roost user's public key, the community id, the account address and an expiry. Other members verify the signature against the account's on-chain signer rules.
 - **OpenID Connect.** The "Sign in with Nido" provider in the inbox work (pull request 148 on the Bitswell fork of Nido) gives an app a private per-app user id and a hidden email alias. It currently runs only with test keys and is not deployed.
 
-Open questions for the owner: which of the two is the product direction; whether the link is visible to the whole community or only on request; what a verifier does when the account's signers change after the link was made.
+### What exists
+
+- **Statement** (`packages/common/src/nidoLink/statement.ts`). Nine lines of UTF-8 text joined by LF: the header `Roost account link (v1)`, a fixed sentence saying what the statement is for, then `network`, `account`, `community` (team id), `member` (user id), `member-key` (the member's public signing key on the team's sigchain), `issued` and `expires`. The header is the domain-separation prefix and carries the version. Parsing accepts only text that re-encodes to exactly the same bytes. Links last 90 days by default and at most 366.
+- **Signing** (`packages/desktop/src/main/nidoLink.ts`). The desktop app opens the account's Nido page, `https://<account>.nido.fyi/sign/?kind=message`, in the member's browser, where their passkey lives. Nido returns the result by redirecting to the return URL, and accepts plain http only on loopback, so the app listens on `127.0.0.1` on a random port for one ceremony, at a path with a random nonce. Nido hashes the message under its own prefix (`Nido signed message (v1):\n`), so the signature can never be replayed as a transaction authorization.
+- **Publishing** (`packages/state-manager/src/sagas/users/userProfile/saveNidoLink.saga.ts`). After signing, the member sees the result checked and chooses whether to share it. Sharing writes `{ version, statement, signedMessage }` to the `nidoLink` field of their user profile, which already replicates to every member. Removing writes `null`, because peers merge profile updates over what they hold. The backend refuses a malformed or oversized field (`packages/common/src/nidoLink/proof.ts`). The backend also now puts each member's sigchain signing key on the `User` record it sends the client.
+- **Checking** (`packages/common/src/nidoLink/verify.ts`, `assertion.ts`, `signers.ts`, `soroban.ts`). Each viewer checks the WebAuthn assertion (challenge, origin `https://<account>.nido.fyi` or `test.nido.fyi`, relying party, user presence and verification, P-256 signature). They also check that the statement names this member, this community and the member's current key. Then they read the account's `configuration()` from testnet through public RPC simulation and confirm that the signing passkey is an external signer of a live, non-recovery rule that governs the whole account. Roost carries no Stellar SDK: `soroban.ts` holds the small part of the XDR this needs. The profile shows **Verified**, **Expired**, **No longer valid** (the passkey was removed from the account, the account is gone, or the member's Roost key changed), **Not valid**, or **Not checked** (testnet unreachable). Results are cached for five minutes.
+
+### Open questions for the owner
+
+- Which of the two mechanisms is the product direction. Sign-a-message is built; OpenID Connect would add a per-app user id and an email alias but needs a deployed provider.
+- Whether the link is visible to the whole community or only on request. Today it is on the profile, so every member sees it once the member shares it.
+- What a verifier does when the account's signers change after the link was made. Today the link shows "No longer valid" as soon as the signing passkey is no longer a signer, and the member has to link again. An alternative would accept the link if any current signer re-confirms it.
+- Whether a signer on a rule with policies should count. Today any external signer on an account-wide admin rule counts, and policies such as thresholds are not evaluated. On a hybrid passkey and ML-DSA account, the passkey alone counts as proof of control.
+- Whether a change of the member's Roost signing key (sigchain key rotation) should break the link. Today it does.
+- Privacy: checking a link sends the account address from the viewer's machine straight to Stellar's public testnet RPC server, outside Tor. Options are routing it through the backend over Tor, or running a community RPC endpoint.
+- Mobile: Nido's return-URL flow needs an https or loopback origin; the mobile app would need a universal link or a copy-and-paste fallback.
+- Mainnet: nothing here touches mainnet. Roost signs on `nido.fyi`, which hosts Nido's testnet wallet today, and also accepts `test.nido.fyi`, which Nido reserves as its testnet apex. If `nido.fyi` becomes the mainnet wallet, Roost should sign on `test.nido.fyi` instead. A mainnet account could not pass the check, because it does not exist on testnet. Supporting mainnet needs a decision on which Nido host and RPC server to trust.
 
 ## 3. Voice and video calls
 

@@ -1,5 +1,5 @@
 import { SetUserProfileResponse, UserProfile } from '@quiet/types'
-import { MAX_PROFILE_PHOTO_SIZE_BYTES } from '@quiet/common'
+import { MAX_PROFILE_PHOTO_SIZE_BYTES, nidoLinkFieldProblem } from '@quiet/common'
 import { createLogger } from '../../common/logger'
 
 const logger = createLogger('UserProfileStoreUtils')
@@ -129,6 +129,10 @@ export const validateUserProfile = async (userProfile: UserProfile): Promise<Set
       if (!photoValidation.success) {
         return { success: false, error: photoValidation.error }
       }
+    }
+    const nidoLinkProblem = nidoLinkFieldProblem(userProfile?.nidoLink)
+    if (nidoLinkProblem) {
+      return { success: false, error: nidoLinkProblem }
     }
   } catch (err) {
     logger.error('Error validating user profile:', userProfile.userId, err)

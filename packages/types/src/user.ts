@@ -1,4 +1,5 @@
 import { FileMetadata } from './files'
+import { NidoLinkProof } from './nidoLink'
 
 export interface DeviceNetworkEndpoint {
   teamId: string
@@ -14,6 +15,8 @@ export interface User {
   roles?: string[]
   channelIds?: string[]
   userId: string
+  /** The member's current public signing key on the team's sigchain (base58). */
+  signingPublicKey?: string
 }
 
 export interface UserProfileDisplayData {
@@ -31,6 +34,11 @@ export interface UserProfile {
   bio?: string
   profilePhoto?: FileMetadata
   channels?: string[]
+  /**
+   * Roost: the member's link to a Nido account. `null` means "unlinked": peers merge
+   * profile updates over what they hold, so removing the field would not remove the link.
+   */
+  nidoLink?: NidoLinkProof | null
 }
 
 // ----

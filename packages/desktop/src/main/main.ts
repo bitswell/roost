@@ -16,6 +16,7 @@ import { createLeaveCommunityHandler } from './leaveCommunity'
 import { updateDesktopFile, processInvitationCode } from './invitation'
 import type ElectronStoreType from 'electron-store'
 import { registerExternalLinkHandler } from './externalLinks'
+import { registerNidoLinkHandlers } from './nidoLink'
 import {
   applyFakeCameraSwitches,
   isAppPageUrl,
@@ -34,6 +35,7 @@ remote.initialize()
 
 const logger = createLogger('main')
 registerExternalLinkHandler()
+registerNidoLinkHandlers()
 let resetting = false
 let SOCKET_IO_SECRET: string | undefined = undefined
 let updating = false

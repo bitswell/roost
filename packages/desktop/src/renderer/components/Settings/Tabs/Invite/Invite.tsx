@@ -30,9 +30,15 @@ export const Invite: FC = () => {
     }
   }, [invitationReady, inviteLink])
 
+  const handleResetLink = () => {
+    setRevealInputValue(false)
+    dispatch(connection.actions.createInvite({ reset: true }))
+  }
+
   return (
     <InviteComponent
       invitationLink={invitationLink!}
+      handleResetLink={handleResetLink}
       revealInputValue={revealInputValue}
       handleClickInputReveal={handleClickInputReveal}
     />

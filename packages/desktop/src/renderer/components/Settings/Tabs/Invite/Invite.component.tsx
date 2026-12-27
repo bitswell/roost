@@ -1,4 +1,4 @@
-import React, { FC } from 'react'
+import React, { FC, useState } from 'react'
 import { styled } from '@mui/material/styles'
 import Button from '@mui/material/Button'
 import Grid from '@mui/material/Grid'
@@ -13,6 +13,8 @@ const PREFIX = 'InviteToCommunity'
 const classes = {
   link: `${PREFIX}link`,
   button: `${PREFIX}button`,
+  resetButton: `${PREFIX}resetButton`,
+  resetNote: `${PREFIX}resetNote`,
   bold: `${PREFIX}bold`,
   linkContainer: `${PREFIX}linkContainer`,
   eyeIcon: `${PREFIX}eyeIcon`,
@@ -41,6 +43,15 @@ const StyledGrid = styled(Grid)(({ theme }) => ({
       backgroundColor: theme.palette.colors.quietBlue,
     },
   },
+  [`& .${classes.resetButton}`]: {
+    marginTop: 12,
+    textTransform: 'none',
+    width: '100%',
+    height: 48,
+  },
+  [`& .${classes.resetNote}`]: {
+    marginTop: 24,
+  },
   [`& .${classes.bold}`]: {
     fontWeight: 500,
   },
@@ -68,13 +79,17 @@ export interface InviteComponentProps {
   invitationLink: string
   revealInputValue: boolean
   handleClickInputReveal: () => void
+  /** Roost: revoke the current link and show a new one. Omitted where resetting is not offered. */
+  handleResetLink?: () => void
 }
 
 export const InviteComponent: FC<InviteComponentProps> = ({
   invitationLink,
   revealInputValue,
   handleClickInputReveal,
+  handleResetLink,
 }) => {
+  const [confirmingReset, setConfirmingReset] = useState<boolean>(false)
   const hiddenInvitationLink = '••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••'
   if (!invitationLink) {
     return (
@@ -127,6 +142,45 @@ export const InviteComponent: FC<InviteComponentProps> = ({
           </Button>
         </CopyToClipboard>
       </Grid>
+      {handleResetLink && !confirmingReset && (
+        <Grid>
+          <Button
+            data-testid='reset-invitation-link'
+            variant='outlined'
+            className={classes.resetButton}
+            onClick={() => setConfirmingReset(true)}
+          >
+            Reset invite link
+          </Button>
+        </Grid>
+      )}
+      {handleResetLink && confirmingReset && (
+        <Grid>
+          <Typography variant='body2' className={classes.resetNote} data-testid='reset-invitation-link-note'>
+            The current link will stop letting new people join. People who already joined stay. You will need to send
+            the new link to anyone who has not joined yet.
+          </Typography>
+          <Button
+            data-testid='confirm-reset-invitation-link'
+            variant='outlined'
+            color='error'
+            className={classes.resetButton}
+            onClick={() => {
+              setConfirmingReset(false)
+              handleResetLink()
+            }}
+          >
+            Reset and make a new link
+          </Button>
+          <Button
+            data-testid='cancel-reset-invitation-link'
+            className={classes.resetButton}
+            onClick={() => setConfirmingReset(false)}
+          >
+            Keep the current link
+          </Button>
+        </Grid>
+      )}
     </StyledGrid>
   )
 }

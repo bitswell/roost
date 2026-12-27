@@ -1,5 +1,6 @@
 import '@testing-library/jest-dom'
 import React from 'react'
+import { fireEvent } from '@testing-library/react'
 import { renderComponent } from '../../../../testUtils/renderComponent'
 import { InviteComponent } from './Invite.component'
 import { composeInvitationShareUrl } from '@quiet/common'
@@ -41,7 +42,7 @@ describe('CopyLink', () => {
       <body>
         <div>
           <div
-            class="MuiGrid-root MuiGrid-container MuiGrid-direction-xs-column css-1cx9yxu-MuiGrid-root"
+            class="MuiGrid-root MuiGrid-container MuiGrid-direction-xs-column css-w4hfm4-MuiGrid-root"
           >
             <div
               class="MuiGrid-root MuiGrid-item InviteToCommunitywrapper css-13i4rnv-MuiGrid-root"
@@ -61,7 +62,7 @@ describe('CopyLink', () => {
                 <p
                   class="MuiTypography-root MuiTypography-body2 css-1t82dwi-MuiTypography-root"
                 >
-                  Anyone with Quiet app can follow this link to join this community.
+                  Anyone with Roost app can follow this link to join this community.
                   <br />
                    Only share with people you trust.
                 </p>
@@ -142,7 +143,7 @@ describe('CopyLink', () => {
       <body>
         <div>
           <div
-            class="MuiGrid-root MuiGrid-container MuiGrid-direction-xs-column css-1cx9yxu-MuiGrid-root"
+            class="MuiGrid-root MuiGrid-container MuiGrid-direction-xs-column css-w4hfm4-MuiGrid-root"
           >
             <div
               class="MuiGrid-root MuiGrid-item InviteToCommunitywrapper css-13i4rnv-MuiGrid-root"
@@ -162,7 +163,7 @@ describe('CopyLink', () => {
                 <p
                   class="MuiTypography-root MuiTypography-body2 css-1t82dwi-MuiTypography-root"
                 >
-                  Anyone with Quiet app can follow this link to join this community.
+                  Anyone with Roost app can follow this link to join this community.
                   <br />
                    Only share with people you trust.
                 </p>
@@ -250,7 +251,7 @@ describe('CopyLink', () => {
       <body>
         <div>
           <div
-            class="MuiGrid-root MuiGrid-container MuiGrid-direction-xs-column css-1cx9yxu-MuiGrid-root"
+            class="MuiGrid-root MuiGrid-container MuiGrid-direction-xs-column css-w4hfm4-MuiGrid-root"
           >
             <div
               class="MuiGrid-root MuiGrid-item css-13i4rnv-MuiGrid-root"
@@ -274,5 +275,52 @@ describe('CopyLink', () => {
         </div>
       </body>
     `)
+  })
+
+  it('offers no reset when no reset handler is given', () => {
+    const result = renderComponent(
+      <InviteComponent
+        invitationLink={'https://tryquiet.org/join#abc'}
+        handleClickInputReveal={jest.fn()}
+        revealInputValue={true}
+      />
+    )
+    expect(result.queryByTestId('reset-invitation-link')).toBeNull()
+  })
+
+  it('resets the link only after the admin confirms', () => {
+    const handleResetLink = jest.fn()
+    const result = renderComponent(
+      <InviteComponent
+        invitationLink={'https://tryquiet.org/join#abc'}
+        handleClickInputReveal={jest.fn()}
+        handleResetLink={handleResetLink}
+        revealInputValue={true}
+      />
+    )
+
+    fireEvent.click(result.getByTestId('reset-invitation-link'))
+    expect(handleResetLink).not.toHaveBeenCalled()
+    expect(result.getByTestId('reset-invitation-link-note').textContent).toContain('stop letting new people join')
+
+    fireEvent.click(result.getByTestId('cancel-reset-invitation-link'))
+    expect(handleResetLink).not.toHaveBeenCalled()
+    expect(result.queryByTestId('reset-invitation-link-note')).toBeNull()
+
+    fireEvent.click(result.getByTestId('reset-invitation-link'))
+    fireEvent.click(result.getByTestId('confirm-reset-invitation-link'))
+    expect(handleResetLink).toHaveBeenCalledTimes(1)
+  })
+
+  it('offers no reset to someone who is not an admin', () => {
+    const result = renderComponent(
+      <InviteComponent
+        invitationLink={''}
+        handleClickInputReveal={jest.fn()}
+        handleResetLink={jest.fn()}
+        revealInputValue={true}
+      />
+    )
+    expect(result.queryByTestId('reset-invitation-link')).toBeNull()
   })
 })

@@ -18,7 +18,10 @@ export function* createInviteSaga(
   const lfaInviteData: { valid: boolean; newInvite?: InviteResultWithSalt } | undefined = yield* apply(
     socket,
     socket.emitWithAck,
-    applyEmitParams(SocketActions.VALIDATE_OR_CREATE_LONG_LIVED_LFA_INVITE, { id: existingLongLivedInvite?.id })
+    applyEmitParams(SocketActions.VALIDATE_OR_CREATE_LONG_LIVED_LFA_INVITE, {
+      id: existingLongLivedInvite?.id,
+      reset: action.payload?.reset === true,
+    })
   )
   logger.info('existingLongLivedInvite', JSON.stringify(existingLongLivedInvite, null, 2))
   logger.info('lfaInviteData', JSON.stringify(lfaInviteData, null, 2))

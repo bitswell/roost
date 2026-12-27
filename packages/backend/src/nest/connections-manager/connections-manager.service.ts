@@ -1890,7 +1890,22 @@ export class ConnectionsManagerService extends EventEmitter implements OnModuleI
           return
         }
 
-        if (args.id && this.sigChainService.getActiveChain().invites.isValidLongLivedUserInvite(args.id)) {
+        const invites = this.sigChainService.getActiveChain().invites
+        if (args.reset && args.id && invites.isValidLongLivedUserInvite(args.id)) {
+          // Roost: an admin asked for a new link. Revoking makes the check below fail, so a new invite is created.
+          try {
+            invites.revoke(args.id)
+            this.logger.info(`Revoked long lived LFA invite ${args.id} on request`)
+          } catch (e) {
+            e instanceof PermissionsError
+              ? this.logger.info(e.message)
+              : this.logger.error(`Failed to revoke long lived LFA invite!`, e)
+            callback({ valid: true })
+            return
+          }
+        }
+
+        if (args.id && invites.isValidLongLivedUserInvite(args.id)) {
           callback({ valid: true })
         } else {
           try {

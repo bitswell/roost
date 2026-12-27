@@ -119,7 +119,7 @@ export const connectionSlice = createSlice({
         }
       }
     },
-    createInvite: (state, _action: PayloadAction<any>) => state,
+    createInvite: (state, _action: PayloadAction<{ reset?: boolean }>) => state,
     createDeviceLink: state => {
       state.deviceLinkCreationFailed = false
     },

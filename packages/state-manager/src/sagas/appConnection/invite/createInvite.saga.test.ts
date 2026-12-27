@@ -36,7 +36,7 @@ describe('createInvite', () => {
       .apply(
         socket,
         socket.emitWithAck,
-        applyEmitParams(SocketActions.VALIDATE_OR_CREATE_LONG_LIVED_LFA_INVITE, { id: undefined })
+        applyEmitParams(SocketActions.VALIDATE_OR_CREATE_LONG_LIVED_LFA_INVITE, { id: undefined, reset: false })
       )
       .run()
   })
@@ -65,7 +65,7 @@ describe('createInvite', () => {
       .apply(
         socket,
         socket.emitWithAck,
-        applyEmitParams(SocketActions.VALIDATE_OR_CREATE_LONG_LIVED_LFA_INVITE, { id: existingInvite.id })
+        applyEmitParams(SocketActions.VALIDATE_OR_CREATE_LONG_LIVED_LFA_INVITE, { id: existingInvite.id, reset: false })
       )
       .run()
   })
@@ -94,7 +94,7 @@ describe('createInvite', () => {
       .apply(
         socket,
         socket.emitWithAck,
-        applyEmitParams(SocketActions.VALIDATE_OR_CREATE_LONG_LIVED_LFA_INVITE, { id: undefined })
+        applyEmitParams(SocketActions.VALIDATE_OR_CREATE_LONG_LIVED_LFA_INVITE, { id: undefined, reset: false })
       )
       .putResolve(connectionActions.setLongLivedInvite(newInvite))
       .run()
@@ -130,8 +130,28 @@ describe('createInvite', () => {
       .select(longLivedInvite)
       .apply(socket, socket.emitWithAck, [
         SocketActions.VALIDATE_OR_CREATE_LONG_LIVED_LFA_INVITE,
-        { id: existingInvite.id },
+        { id: existingInvite.id, reset: false },
       ])
+      .putResolve(connectionActions.setLongLivedInvite(newInvite))
+      .run()
+  })
+
+  it('asks for the existing invite to be revoked when a reset is requested', async () => {
+    const existingInvite = { id: '5ah8uYodiwuwVybT' as Base58, seed: 'old', salt: 'oldsalt', teamId: TEAM_ID }
+    const newInvite = { id: '8ah8uYodiwuwVyb5' as Base58, seed: 'new', salt: 'newsalt', teamId: TEAM_ID }
+    socket.registerExpectedResponse(SocketActions.VALIDATE_OR_CREATE_LONG_LIVED_LFA_INVITE, { valid: false, newInvite })
+    const store = prepareStore().store
+    store.dispatch(connectionActions.setLongLivedInvite(existingInvite))
+
+    const reducer = combineReducers(testReducers)
+    await expectSaga(createInviteSaga, socket as unknown as Socket, connectionActions.createInvite({ reset: true }))
+      .withReducer(reducer)
+      .withState(store.getState())
+      .apply(
+        socket,
+        socket.emitWithAck,
+        applyEmitParams(SocketActions.VALIDATE_OR_CREATE_LONG_LIVED_LFA_INVITE, { id: existingInvite.id, reset: true })
+      )
       .putResolve(connectionActions.setLongLivedInvite(newInvite))
       .run()
   })

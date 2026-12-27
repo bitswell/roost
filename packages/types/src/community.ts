@@ -130,6 +130,8 @@ export interface ResponseLeaveCommunityPayload {
 // ----- Invites -----
 export interface RequestInvitePayload {
   id: Base58 | undefined
+  /** Roost: revoke the invite with this id first, so the link it belongs to stops admitting new members. */
+  reset?: boolean
 }
 
 export interface InviteResultWithSalt extends InviteResult {

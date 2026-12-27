@@ -1,0 +1,169 @@
+name: Roost release
+
+# Builds Roost installers from a tag and attaches them to a GitHub pre-release.
+#
+#   git tag roost-v0.2.0 && git push origin roost-v0.2.0
+#
+# The builds are not signed with an Apple or Windows certificate. The macOS app
+# gets an ad-hoc signature with a complete seal, so a downloaded copy is
+# reported as unverified, not as damaged.
+
+on:
+  push:
+    tags:
+      - "roost-v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing roost-v* tag to build"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: roost-release-${{ github.event.inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  RELEASE_TAG: ${{ github.event.inputs.tag || github.ref_name }}
+  BOOTSTRAP_PACKAGES: "@quiet/eslint-config,@quiet/logger,@quiet/common,@quiet/types,@quiet/state-manager,@quiet/backend,@quiet/identity,@quiet/desktop,backend-bundle,helia,@quiet/node-common"
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: macos-arm64
+            os: macos-26
+            source_path: darwin
+            build_cmd: "--mac dir --arm64 -c.mac.type=development -c.mac.identity=null"
+          - name: macos-x64
+            os: macos-26-intel
+            source_path: darwin
+            build_cmd: "--mac dir --x64 -c.mac.type=development -c.mac.identity=null"
+          - name: linux-x64
+            os: ubuntu-22.04
+            source_path: linux
+            build_cmd: "--linux AppImage"
+
+    name: Build ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    env:
+      IS_LOCAL: true
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.RELEASE_TAG }}
+          submodules: recursive
+
+      - name: Check the tag is a Roost release tag
+        shell: bash
+        run: |
+          case "$RELEASE_TAG" in
+            roost-v[0-9]*) echo "Building $RELEASE_TAG" ;;
+            *) echo "::error::'$RELEASE_TAG' is not a roost-v* tag"; exit 1 ;;
+          esac
+
+      - name: Setup environment
+        uses: ./.github/actions/setup-env
+        with:
+          bootstrap-packages: ${{ env.BOOTSTRAP_PACKAGES }}
+          cachePrefix: roost-release
+
+      - name: Install libfuse (Linux only)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libfuse2
+
+      - name: Before build
+        uses: ./.github/actions/before-build
+        with:
+          source-path: ${{ matrix.source_path }}
+          envfile: .env.staging
+
+      - name: Build
+        shell: bash
+        working-directory: packages/desktop
+        run: USE_HARD_LINKS=false bash ../../scripts/retry-network-command.sh node_modules/.bin/electron-builder ${{ matrix.build_cmd }} -p never
+
+      - name: Check packaged Tor and OpenSSL versions
+        shell: bash
+        run: |
+          set -euo pipefail
+          dirs=$(find packages/desktop/dist -type d -name tor \( -path '*/resources/tor' -o -path '*/Resources/tor' \))
+          test -n "$dirs"
+          for dir in $dirs; do node scripts/check-tor-binaries.mjs --tor-dir "$dir"; done
+
+      # electron-builder with no identity leaves only the linker's signature on
+      # the main binary. Gatekeeper then calls a downloaded copy "damaged".
+      # Sealing the whole bundle ad hoc turns that into the ordinary
+      # "unverified developer" prompt.
+      - name: Seal and package the macOS app
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -euo pipefail
+          app=$(find packages/desktop/dist -maxdepth 2 -name 'Roost.app' -type d | head -n 1)
+          test -n "$app"
+          xattr -cr "$app"
+          codesign --force --deep --sign - "$app"
+          codesign --verify --deep --strict "$app"
+          mkdir -p out stage
+          ditto "$app" stage/Roost.app
+          ln -s /Applications stage/Applications
+          hdiutil create -volname Roost -srcfolder stage -ov -format UDZO "out/Roost-${RELEASE_TAG#roost-v}-${{ matrix.name }}.dmg"
+
+      - name: Collect the Linux AppImage
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          image=$(find packages/desktop/dist -maxdepth 1 -name '*.AppImage' | head -n 1)
+          test -n "$image"
+          cp "$image" "out/Roost-${RELEASE_TAG#roost-v}-${{ matrix.name }}.AppImage"
+
+      - name: Write checksums
+        shell: bash
+        working-directory: out
+        run: |
+          set -euo pipefail
+          for f in *; do shasum -a 256 "$f" > "$f.sha256"; done
+          cat *.sha256
+
+      - name: Upload build
+        uses: actions/upload-artifact@v4
+        with:
+          name: roost-${{ matrix.name }}
+          path: out/*
+          if-no-files-found: error
+          retention-days: 14
+
+  publish:
+    name: Attach installers to the release
+    needs: build
+    # Publish whatever built, so one failing platform does not block the others.
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+
+      - name: Create or update the pre-release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          ls -la out
+          test -n "$(ls out)"
+          if ! gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release create "$RELEASE_TAG" --prerelease --verify-tag \
+              --title "Roost ${RELEASE_TAG#roost-v} (test build)" \
+              --notes "Unsigned test build made by the Roost release workflow from tag $RELEASE_TAG. See docs/roost/RELEASING.md for install steps."
+          fi
+          gh release upload "$RELEASE_TAG" out/* --clobber

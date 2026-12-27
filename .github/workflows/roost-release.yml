@@ -36,7 +36,8 @@ jobs:
       matrix:
         include:
           - name: macos-arm64
-            os: macos-26
+            # macos-26 arm64 runners were never assigned (GitHub capacity); macos-15 has a larger pool.
+            os: macos-15
             source_path: darwin
             build_cmd: "--mac dir --arm64 -c.mac.type=development -c.mac.identity=null"
           - name: macos-x64

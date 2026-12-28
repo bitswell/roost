@@ -17,6 +17,7 @@ import pDefer from 'p-defer'
 import { CustomProgressEvent } from 'progress-events'
 import { raceSignal } from 'race-signal'
 import * as filters from './filters'
+import { listenFromCreation } from './early-messages'
 import { createListener } from './listener'
 import { socketToMaConn } from './socket-to-conn'
 import type {
@@ -147,6 +148,8 @@ export class WebSockets implements Transport<WebSocketsDialEvents> {
     const addr = `${toUri(ma)}/?remoteAddress=${encodeURIComponent(this.init.localAddress)}`
     _log('CONNECTING TO ADDR', addr)
     const rawSocket = connect(addr, this.init)
+    // Listen now: the remote's first frame can arrive with the upgrade response.
+    listenFromCreation(rawSocket)
     rawSocket.socket.addEventListener('error', errorEvent => {
       // the WebSocket.ErrorEvent type doesn't actually give us any useful
       // information about what happened

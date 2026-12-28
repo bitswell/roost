@@ -7,6 +7,7 @@ import { multiaddr, protocols } from '@multiformats/multiaddr'
 import { WebSockets } from '@multiformats/multiaddr-matcher'
 import { pEvent } from 'p-event'
 import * as ws from 'ws'
+import { listenFromCreation } from './early-messages'
 import { socketToMaConn } from './socket-to-conn'
 import type {
   ComponentLogger,
@@ -138,6 +139,8 @@ export class WebSocketListener extends TypedEventEmitter<ListenerEvents> impleme
     }
 
     let maConn: MultiaddrConnection
+
+    listenFromCreation(stream)
 
     try {
       maConn = socketToMaConn(stream, toMultiaddr(stream.remoteAddress ?? '', stream.remotePort ?? 0), {

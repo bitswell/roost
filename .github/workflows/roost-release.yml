@@ -1,36 +1,59 @@
-name: Roost release
+name: Roost build
 
-# Builds Roost installers from a tag and attaches them to a GitHub pre-release.
+# Builds Roost installers and publishes them by rule, so nobody has to decide
+# each time. scripts/roost/channel.sh holds the rules:
 #
-#   git tag roost-v0.2.0 && git push origin roost-v0.2.0
+#   a pull request into roost  -> pre-release "roost-pr-<n>", replaced on every push
+#   a push to roost            -> pre-release "roost-dev", replaced on every push
+#   a roost-v* tag             -> pre-release named after the tag, kept
 #
 # The builds are not signed with an Apple or Windows certificate. The macOS app
 # gets an ad-hoc signature with a complete seal, so a downloaded copy is
 # reported as unverified, not as damaged.
+#
+# The rules, packaging and publishing live in scripts/roost/, so another build
+# host can run the same steps. See docs/roost/RELEASING.md.
 
 on:
   push:
+    branches:
+      - roost
     tags:
       - "roost-v*"
+    paths-ignore:
+      - "docs/**"
+      - "**/*.md"
+  pull_request:
+    branches:
+      - roost
+    types: [opened, synchronize, reopened, closed]
+    paths-ignore:
+      - "docs/**"
+      - "**/*.md"
   workflow_dispatch:
     inputs:
       tag:
-        description: "Existing roost-v* tag to build"
-        required: true
+        description: "Existing roost-v* tag to rebuild. Leave empty to build the roost branch as a dev build."
+        required: false
 
 permissions:
   contents: write
 
 concurrency:
-  group: roost-release-${{ github.event.inputs.tag || github.ref_name }}
-  cancel-in-progress: false
+  group: roost-build-${{ github.event.pull_request.number || github.event.inputs.tag || github.ref }}
+  # A newer push replaces a dev or pull-request build. A tagged release is never cancelled.
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') && !github.event.inputs.tag }}
 
 env:
-  RELEASE_TAG: ${{ github.event.inputs.tag || github.ref_name }}
+  ROOST_PR_NUMBER: ${{ github.event.pull_request.number }}
+  ROOST_MANUAL_TAG: ${{ github.event.inputs.tag }}
+  # For a pull request, name and publish the branch head, not the merge commit.
+  ROOST_SHA: ${{ github.event.pull_request.head.sha }}
   BOOTSTRAP_PACKAGES: "@quiet/eslint-config,@quiet/logger,@quiet/common,@quiet/types,@quiet/state-manager,@quiet/backend,@quiet/identity,@quiet/desktop,backend-bundle,helia,@quiet/node-common"
 
 jobs:
   build:
+    if: ${{ github.event.action != 'closed' }}
     strategy:
       fail-fast: false
       matrix:
@@ -56,16 +79,14 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: ${{ env.RELEASE_TAG }}
+          # Empty means the commit that triggered the run.
+          ref: ${{ github.event.inputs.tag }}
           submodules: recursive
 
-      - name: Check the tag is a Roost release tag
+      - name: Decide the release channel
+        id: channel
         shell: bash
-        run: |
-          case "$RELEASE_TAG" in
-            roost-v[0-9]*) echo "Building $RELEASE_TAG" ;;
-            *) echo "::error::'$RELEASE_TAG' is not a roost-v* tag"; exit 1 ;;
-          esac
+        run: scripts/roost/channel.sh | tee -a "$GITHUB_OUTPUT"
 
       - name: Setup environment
         uses: ./.github/actions/setup-env
@@ -96,42 +117,12 @@ jobs:
           test -n "$dirs"
           for dir in $dirs; do node scripts/check-tor-binaries.mjs --tor-dir "$dir"; done
 
-      # electron-builder with no identity leaves only the linker's signature on
-      # the main binary. Gatekeeper then calls a downloaded copy "damaged".
-      # Sealing the whole bundle ad hoc turns that into the ordinary
-      # "unverified developer" prompt.
-      - name: Seal and package the macOS app
-        if: runner.os == 'macOS'
+      - name: Package the installer
         shell: bash
-        run: |
-          set -euo pipefail
-          app=$(find packages/desktop/dist -maxdepth 2 -name 'Roost.app' -type d | head -n 1)
-          test -n "$app"
-          xattr -cr "$app"
-          codesign --force --deep --sign - "$app"
-          codesign --verify --deep --strict "$app"
-          mkdir -p out stage
-          ditto "$app" stage/Roost.app
-          ln -s /Applications stage/Applications
-          hdiutil create -volname Roost -srcfolder stage -ov -format UDZO "out/Roost-${RELEASE_TAG#roost-v}-${{ matrix.name }}.dmg"
-
-      - name: Collect the Linux AppImage
-        if: runner.os == 'Linux'
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p out
-          image=$(find packages/desktop/dist -maxdepth 1 -name '*.AppImage' | head -n 1)
-          test -n "$image"
-          cp "$image" "out/Roost-${RELEASE_TAG#roost-v}-${{ matrix.name }}.AppImage"
-
-      - name: Write checksums
-        shell: bash
-        working-directory: out
-        run: |
-          set -euo pipefail
-          for f in *; do shasum -a 256 "$f" > "$f.sha256"; done
-          cat *.sha256
+        env:
+          PLATFORM: ${{ matrix.name }}
+          LABEL: ${{ steps.channel.outputs.label }}
+        run: scripts/roost/package.sh "$PLATFORM" "$LABEL"
 
       - name: Upload build
         uses: actions/upload-artifact@v4
@@ -142,29 +133,57 @@ jobs:
           retention-days: 14
 
   publish:
-    name: Attach installers to the release
+    name: Publish the installers
     needs: build
     # Publish whatever built, so one failing platform does not block the others.
-    if: ${{ !cancelled() }}
+    # A pull request from another repository gets a read-only token: its
+    # installers stay as workflow artifacts and are not published.
+    if: >-
+      ${{ !cancelled() && needs.build.result != 'skipped' &&
+      (github.event_name != 'pull_request' ||
+      github.event.pull_request.head.repo.full_name == github.repository) }}
     runs-on: ubuntu-22.04
     steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.inputs.tag }}
+
       - uses: actions/download-artifact@v4
         with:
           path: out
           merge-multiple: true
 
-      - name: Create or update the pre-release
+      - name: Decide the release channel
+        id: channel
+        shell: bash
+        run: scripts/roost/channel.sh | tee -a "$GITHUB_OUTPUT"
+
+      - name: Publish
+        # A manual run on some other branch has no channel; its files stay as artifacts.
+        if: ${{ steps.channel.outputs.release_tag != '' }}
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ steps.channel.outputs.release_tag }}
+          ROLLING: ${{ steps.channel.outputs.rolling }}
+          TITLE: ${{ steps.channel.outputs.title }}
+          TARGET: ${{ steps.channel.outputs.sha }}
         run: |
           set -euo pipefail
-          ls -la out
-          test -n "$(ls out)"
-          if ! gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
-            gh release create "$RELEASE_TAG" --prerelease --verify-tag \
-              --title "Roost ${RELEASE_TAG#roost-v} (test build)" \
-              --notes "Unsigned test build made by the Roost release workflow from tag $RELEASE_TAG. See docs/roost/RELEASING.md for install steps."
-          fi
-          gh release upload "$RELEASE_TAG" out/* --clobber
+          scripts/roost/publish-github.sh "$RELEASE_TAG" "$ROLLING" "$TARGET" "$TITLE"
+          echo "Installers: https://github.com/$GH_REPO/releases/tag/$RELEASE_TAG" >> "$GITHUB_STEP_SUMMARY"
+
+  cleanup:
+    name: Remove a closed pull request's build
+    if: >-
+      ${{ github.event_name == 'pull_request' && github.event.action == 'closed' &&
+      github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Delete the pull request's pre-release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release delete "roost-pr-$ROOST_PR_NUMBER" --cleanup-tag --yes || true

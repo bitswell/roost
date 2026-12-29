@@ -39,10 +39,11 @@ on:
 permissions:
   contents: write
 
+# The form scripts/check-workflow-concurrency.test.mjs requires: a newer push
+# replaces a pull request's build, and no other build is ever cancelled.
 concurrency:
-  group: roost-build-${{ github.event.pull_request.number || github.event.inputs.tag || github.ref }}
-  # A newer push replaces a dev or pull-request build. A tagged release is never cancelled.
-  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') && !github.event.inputs.tag }}
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   ROOST_PR_NUMBER: ${{ github.event.pull_request.number }}
@@ -171,6 +172,15 @@ jobs:
           TARGET: ${{ steps.channel.outputs.sha }}
         run: |
           set -euo pipefail
+          # Two pushes close together build side by side. Only the build of the
+          # branch's current head may replace the dev release.
+          if [ "$RELEASE_TAG" = roost-dev ]; then
+            head="$(git ls-remote origin "refs/heads/${GITHUB_REF_NAME}" | cut -f1)"
+            if [ "$head" != "$TARGET" ]; then
+              echo "A newer commit ($head) is on the branch; not publishing $TARGET." >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+          fi
           scripts/roost/publish-github.sh "$RELEASE_TAG" "$ROLLING" "$TARGET" "$TITLE"
           echo "Installers: https://github.com/$GH_REPO/releases/tag/$RELEASE_TAG" >> "$GITHUB_STEP_SUMMARY"
 
